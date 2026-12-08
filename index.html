@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חידון חנוכה משפחתי</title>
+<meta name="claude:search" content="חידון טריוויה משפחתי לחנוכה למשחק בקבוצה: מסך מארח לטלוויזיה מציג שאלה, טיימר וטבלת ניקוד, וכל משתתף מצטרף מהטלפון עם קוד חדר או קוד QR ועונה מהמכשיר שלו. עיצוב לילי בכחול עמוק וזהב עם נרות. משחק חידון חי בסגנון שעשועון כיתתי.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festive family game night, warm and loud, big readable Hebrew.
+   IDEA: a chanukiah glowing in a dark window, each question a candle lit.
+   PICTURE: the live game itself; a row of 8 candles that light as the game advances.
+   COLOUR and TYPE: night indigo ground, gold flame accent, four answer colours; Secular One + Assistant.
+   LAYOUT: TV = full-screen stage; phone = one column of huge answer buttons. */
+:root{color-scheme:dark;--bg:#120f33;--bg2:#1d1950;--ink:#fbf6ea;--mute:#b7b2d9;--gold:#f6b73c;--flame:#ffdd75;
+--c0:#2d7ff0;--c1:#e3a116;--c2:#12a58c;--c3:#d6487a;--ok:#2fbf71;--bad:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#2a2470 0%,var(--bg) 60%);background-attachment:fixed;color:var(--ink);font:17px/1.5 Assistant,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Secular One",Assistant,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--flame);outline-offset:3px}
+.btn{background:var(--gold);color:#241a00;font-weight:800;padding:12px 26px;font-size:20px;box-shadow:0 5px 0 #a97510}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a97510}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid #4a4590;box-shadow:none}
+input{font:inherit;font-size:22px;padding:12px 16px;border-radius:12px;border:2px solid #4a4590;background:#0c0a26;color:var(--ink);width:100%;text-align:center}
+.hide{display:none!important}
+.screen{min-height:100vh;display:flex;flex-direction:column}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center}
+.mute{color:var(--mute)}
+/* candles */
+.menorah{display:flex;gap:clamp(6px,1.2vw,16px);align-items:flex-end;justify-content:center;height:clamp(70px,12vh,130px)}
+.cd{width:clamp(12px,1.4vw,22px);height:60%;background:linear-gradient(90deg,#d9d3ff,#fff 45%,#b9b1f0);border-radius:4px 4px 2px 2px;position:relative}
+.cd.mid{height:80%}
+.cd::before{content:"";position:absolute;left:50%;bottom:100%;width:70%;height:0;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 70%,#fff 0 18%,var(--flame) 30%,#ff8a1e 62%,transparent 70%);border-radius:50% 50% 45% 45%/65% 65% 35% 35%;transition:height .5s}
+.cd.lit::before{height:150%;animation:fl 1.6s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateX(-50%) scale(.9,1.08) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.cd.lit::before{animation:none}}
+/* landing */
+.choose{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;width:min(100%,640px)}
+.choose button{background:var(--bg2);border:2px solid #3b3685;padding:22px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.choose b{font-family:"Secular One";font-size:26px;font-weight:400;color:var(--flame)}
+/* host */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(3vw,16px);flex-wrap:wrap}
+.pill{background:#0c0a26;border:1px solid #3b3685;border-radius:999px;padding:6px 16px;font-weight:600;white-space:nowrap}
+.lobby{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4vw;align-items:center;padding:2vh 5vw;flex:1}
+.codebox{text-align:center}
+.code{font-family:"Secular One";font-size:clamp(64px,11vw,170px);letter-spacing:.08em;color:var(--flame);line-height:1;direction:ltr}
+#qr{background:#fff;padding:14px;border-radius:16px;display:inline-block;margin-top:14px}
+#qr img,#qr canvas{display:block;width:clamp(160px,20vw,280px)!important;height:auto!important}
+.names{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:flex-start;min-height:120px}
+.names span{background:var(--bg2);border:1px solid #4a4590;padding:8px 18px;border-radius:999px;font-size:clamp(18px,1.8vw,28px);font-weight:700;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.stage{flex:1;display:flex;flex-direction:column;padding:0 max(3vw,16px) 3vh;gap:2.5vh}
+.qtext{font-family:"Secular One";font-size:clamp(28px,3.6vw,62px);text-align:center;line-height:1.2;text-wrap:balance;padding:1vh 2vw;flex:1;display:flex;align-items:center;justify-content:center}
+.tf-tag{display:block;font-size:.5em;color:var(--flame);margin-bottom:.4em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.2vw}
+.ans{display:flex;align-items:center;gap:1vw;padding:2vh 1.5vw;border-radius:16px;font-size:clamp(18px,2vw,34px);font-weight:800;line-height:1.25;min-height:12vh;position:relative;transition:opacity .4s,transform .4s}
+.ans svg{flex:none;width:clamp(30px,3vw,54px);height:clamp(30px,3vw,54px)}
+.ans .cnt{margin-inline-start:auto;font-family:"Secular One";font-size:1.2em;background:rgba(0,0,0,.25);border-radius:10px;padding:0 .5em}
+.a0{background:var(--c0)}.a1{background:var(--c1);color:#211600}.a2{background:var(--c2)}.a3{background:var(--c3)}
+.reveal .ans.no{opacity:.28;transform:scale(.97)}
+.reveal .ans.yes{box-shadow:0 0 0 5px #fff,0 0 40px rgba(255,221,117,.7)}
+.timer{width:clamp(70px,7vw,120px);height:clamp(70px,7vw,120px);border-radius:50%;display:grid;place-items:center;font-family:"Secular One";font-size:clamp(28px,3vw,52px);background:conic-gradient(var(--gold) var(--p,100%),#2a2665 0)}
+.timer span{width:78%;height:78%;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap}
+.ctrl button{font-size:16px;padding:8px 16px}
+.board{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:2vh 5vw}
+.rows{width:min(100%,900px);display:flex;flex-direction:column;gap:1.2vh}
+.row{display:flex;align-items:center;gap:16px;background:var(--bg2);border:1px solid #3b3685;border-radius:14px;padding:1.4vh 22px;font-size:clamp(20px,2.2vw,36px);font-weight:800}
+.row .r{font-family:"Secular One";color:var(--flame);width:1.6em}
+.row .s{margin-inline-start:auto;font-family:"Secular One";direction:ltr}
+.row .plus{font-size:.6em;color:var(--ok);font-weight:800}
+.row:first-child{background:linear-gradient(90deg,#5a3d00,var(--bg2));border-color:var(--gold)}
+.podium{display:flex;align-items:flex-end;gap:2vw;justify-content:center}
+.pod{text-align:center;width:clamp(110px,16vw,240px)}
+.pod .blk{background:linear-gradient(#f6c75a,#b9800f);color:#2a1c00;border-radius:12px 12px 0 0;font-family:"Secular One";font-size:clamp(34px,4vw,70px);display:grid;place-items:center}
+.pod .nm{font-size:clamp(20px,2.2vw,38px);font-weight:800;margin-bottom:8px}
+/* phone */
+.ph{padding:16px;gap:14px;display:flex;flex-direction:column;flex:1}
+.phbar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.pbtns{flex:1;display:grid;gap:12px;grid-auto-rows:1fr}
+.pbtns button{display:flex;align-items:center;gap:14px;padding:14px 18px;text-align:start;font-weight:800;font-size:19px;line-height:1.25;border-radius:18px;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.pbtns button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.pbtns svg{flex:none;width:38px;height:38px}
+.big{font-size:clamp(26px,7vw,40px)}
+.res{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:64px;font-weight:800}
+.res.ok{background:var(--ok)}.res.bad{background:var(--bad)}
+.card{background:var(--bg2);border:1px solid #3b3685;border-radius:18px;padding:22px;width:min(100%,420px);display:flex;flex-direction:column;gap:14px}
+.err{color:#ffb3b3;font-weight:700}
+@media(max-width:800px){.lobby{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- landing -->
+<section id="vLand" class="screen">
+  <div class="center">
+    <div class="menorah" id="m0"></div>
+    <h1 style="font-size:clamp(38px,7vw,72px)">חידון חנוכה משפחתי</h1>
+    <p class="mute" style="margin:0;font-size:19px">23 שאלות על חנוכה ועל נועם. הטלוויזיה מציגה, כולם עונים מהטלפון.</p>
+    <div class="choose">
+      <button id="goHost"><b>זה מסך הטלוויזיה</b><span class="mute">פתיחת משחק חדש והצגת קוד החדר</span></button>
+      <button id="goJoin"><b>אני משתתף מהטלפון</b><span class="mute">הקלדת קוד החדר והשם שלי</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- host -->
+<section id="vHost" class="screen hide">
+  <div class="top">
+    <h2 style="font-size:clamp(24px,2.4vw,40px)">חידון חנוכה משפחתי</h2>
+    <div class="menorah" id="m1" style="height:84px;padding-top:26px"></div>
+    <div class="ctrl" id="hostCtrl">
+      <span class="pill" id="hInfo"></span>
+      <button class="btn ghost hide" id="bPause">השהיה</button>
+      <button class="btn ghost hide" id="bNext">הבא ◀</button>
+    </div>
+  </div>
+  <div id="hLobby" class="lobby">
+    <div class="codebox">
+      <p class="disp" style="font-size:clamp(22px,2.4vw,40px);margin:0">סורקים או נכנסים לקישור ומקלידים את הקוד</p>
+      <div class="code" id="hCode">····</div>
+      <div id="qr"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px;align-items:center;text-align:center">
+      <h3 style="font-size:clamp(26px,2.8vw,46px)"><span id="hCount">0</span> משתתפים בחדר</h3>
+      <div class="names" id="hNames"><span class="mute" style="background:none;border:0">מחכים לשחקנים…</span></div>
+      <button class="btn" id="bStart" style="font-size:clamp(22px,2.2vw,34px);padding:14px 40px" disabled>מתחילים!</button>
+    </div>
+  </div>
+  <div id="hQ" class="stage hide">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+      <div class="timer" id="hTimer"><span id="hTime">20</span></div>
+      <div class="pill" style="font-size:clamp(18px,1.8vw,28px)"><span id="hAnswered">0</span> ענו</div>
+    </div>
+    <div class="qtext" id="hQText"></div>
+    <div class="grid" id="hAns"></div>
+  </div>
+  <div id="hBoard" class="board hide">
+    <h2 id="hBoardTitle" style="font-size:clamp(34px,4vw,70px)">טבלת המובילים</h2>
+    <div class="podium hide" id="hPodium"></div>
+    <div class="rows" id="hRows"></div>
+    <button class="btn hide" id="bAgain">משחק חדש</button>
+  </div>
+</section>
+
+<!-- player -->
+<section id="vPlay" class="screen hide">
+  <div id="pJoin" class="center">
+    <div class="menorah" id="m2"></div>
+    <div class="card">
+      <h2 style="font-size:30px">הצטרפות למשחק</h2>
+      <label>קוד החדר (מופיע בטלוויזיה)<input id="iCode" inputmode="numeric" maxlength="4" autocomplete="off" style="direction:ltr;letter-spacing:.3em"></label>
+      <label>השם שלך<input id="iName" maxlength="16" autocomplete="nickname"></label>
+      <button class="btn" id="bJoin">כניסה</button>
+      <p class="err hide" id="pErr"></p>
+    </div>
+  </div>
+  <div id="pMain" class="ph hide">
+    <div class="phbar"><span id="pName"></span><span class="pill" id="pScore">0 נק׳</span></div>
+    <div id="pBody" class="center" style="padding:8px"></div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+const APP_URL = location.origin + location.pathname;
+const QS = [
+ {q:"מי היה מפקד צבא הסלאוקים שהובס על ידי יהודה המכבי בקרב בית חורון ובקרב אמאוס?",a:["ניקנור","אנטיוכוס הרביעי","מתתיהו","אלעזר"]},
+ {q:"מה היה שמה המקורי של העיר מודיעין בתקופת החשמונאים, כפי שעולה ממקורות עתיקים וממטבעות?",a:["מודעית / מודעים","ביתר","גבעון","קריית יערים"]},
+ {q:"באיזה קרב מפורסם נהרג אלעזר המכבי (״החורני״) לאחר שניסה לדקור פיל מלחמה שחשב שעליו רוכב המלך?",a:["קרב בית זכריה","קרב עמק איילון","קרב מצפה","קרב יבנה"]},
+ {q:"על פי ספר מקבים א׳, איזה פריט בבית המקדש לא הוחלף לאחר טיהור המקדש אלא נשמר כזיכרון לתקופת השמד?",a:["אבני המזבח המטונף","שולחן לחם הפנים","כיור הנחושת","מחתות הזהב"]},
+ {q:"איזה חיבור היסטורי מתאר בהרחבה את ניצחון החשמונאים ומהווה מקור מרכזי לסיפורי הגבורה של התקופה?",a:["ספר מקבים א׳ ומקבים ב׳","ספר יהודית וספר טוביה","מגילת אנטיוכוס וספר חנוך","ספר החשמונאים וספר יוסיפון"]},
+ {q:"מי פגש אלכסנדר מוקדון כשהגיע לירושלים לפי המסורת היהודית (ומה עשה מיד כשראה אותו)?",a:["שמעון הצדיק (הכהן הגדול), וירד ממרכבתו והשתחווה לו","יהודה המכבי, וחתם איתו על ברית שלום","מתתיהו החשמונאי, ונתן לו את כתר הזהב של המקדש","יוחנן כהן גדול, וביקש ממנו להקים חנוכייה בכיכר העיר"]},
+ {q:"כמה נרות מדליקים בחנוכייה בלילה האחרון של חנוכה (לא כולל השמש)?",a:["8 נרות","6 נרות","9 נרות","5 נרות"]},
+ {q:"איזה מאכל חג מטגנים בשמן עמוק וממלאים בריבה או בשוקולד?",a:["סופגנייה","מצה","אוזן המן","קניידלך"]},
+ {tf:1,q:"בארץ יש על הסביבון את האותיות נ׳, ג׳, ה׳, פ׳, ובחוץ לארץ האות הרביעית היא ש׳.",a:["נכון","לא נכון"]},
+ {tf:1,q:"המכבים ניצחו צבא גדול וחזק בעזרת אומץ לב, אמונה ותחבולות קרב.",a:["נכון","לא נכון"]},
+ {q:"למה משמש ״השמש״ בחנוכייה?",a:["להדליק את שאר הנרות, כי אסור להשתמש באור נרות החנוכה עצמם","לקישוט החנוכייה בלבד","לסמן את הלילה השמיני של החג","לשמור על שמן הסופגניות"]},
+ {tf:1,q:"״נס גדול היה פה״ הוא הרמז של האות פ׳ בסביבון בארץ ישראל.",a:["נכון","לא נכון"]},
+ {q:"איזה שיר חנוכה מפורסם פותח במילים ״ימי החנוכה, חנוכת מקדשנו״?",a:["ימי החנוכה","מעוז צור","כד קטן","סביבון סוב סוב"]},
+ {q:"מה נהוג לאכול בחנוכה לזכר הנס של פך השמן ונס הגבורה של יהודית?",a:["מאכלי שמן כמו סופגניות ולביבות, ומוצרי חלב","מצות ומרור","רימונים ותפוח בדבש","ארבעת המינים"]},
+ {q:"נועם נולד ב-1984. איזו שנה זו רשמית מבחינת שנת הלידה שלו?",a:["1984","1985","1994","1974"]},
+ {q:"מה תמצאו בגינה של נועם כשתבואו לבקר? כזו שמי שביס בלי להיזהר ירוץ מהר לשתות חלב",a:["מבחר ענק של פלפלים חריפים מכל העולם, הכי חריפים שיש","מטע תפוחים מתוקים בלבד","חממת סחלבים עדינים ללא תבלינים","בריכת דגי זהב בלבד"]},
+ {q:"איפה נועם עבד בעבר?",a:["מפעל של דגים מעושנים","מאפיית קרואסונים צרפתית","מפעל לגלידות וניל","חנות פרחים"]},
+ {q:"במה עוסק נועם כיום במסגרת עבודתו כמשגיח כשרות בצהר?",a:["בודק ומפקח על כשרות ונהלים מטעם ארגון צהר","מנהל חברת טיולים לחו״ל","מדריך צלילה באילת","שף במסעדת יוקרה"]},
+ {q:"באילו מוסדות למד נועם?",a:["תלמוד תורה, איתמר ותקוע","איתמר, אפרת ושדרות","תקוע, אלון מורה ותלמוד תורה","שדרות, אלון מורה ואפרת"]},
+ {q:"אם אורח אצל נועם טועם פלפל חריף קיצוני מהגינה שלו בלי לשאול, מה כנראה יהיה האפקט המיידי?",a:["שריפה בפה, דמעות וחיפוש דחוף אחרי משהו שירגיע את החריפות","תחושת קור כמו במזגן על 16 מעלות","רצון מיידי להירדם לשנ״צ","מתיקות של סוכר ענבים"]},
+ {q:"איזה שילוב מעניין עובר בין העבר של נועם, ההווה שלו והתחביב שלו?",a:["דגים מעושנים בעבר, השגחת כשרות בצהר בהווה, ופלפלים חריפים בגינה","גלידות בעבר, הדרכת סקי בהווה, ובובות פרווה בגינה","נגרות בעבר, הוראת אנגלית בהווה, וגידול קקטוסים ננסיים בלבד","בנקאות בעבר, נהיגת אוטובוס בהווה, וגידול תותים קפואים"]},
+ {q:"כשנועם משגיח כשרות בצהר, מה הכי חשוב בתפקיד הזה?",a:["דיוק, ערנות והקפדה על נהלי הכשרות","להמציא מתכונים חדשים לקינוחים צרפתיים","לחלק כרטיסים להופעות מוזיקה","למדוד גובה של עצים בגינה"]},
+ {tf:1,q:"אם תשאלו את נועם ״רוצה לטעום פלפל מהגינה?״, כדאי לבדוק קודם כמה סקוביל יש בו.",a:["נכון","לא נכון"]}
+];
+const TQ = 25, TTF = 15, TREV = 7, TBOARD = 7;
+const SH = [
+ '<svg viewBox="0 0 40 40"><rect x="15" y="14" width="10" height="22" rx="2" fill="#fff"/><path d="M20 3c4 5 5 8 0 11-5-3-4-6 0-11z" fill="#ffe08a"/></svg>',
+ '<svg viewBox="0 0 40 40"><path d="M20 3l4.5 9.5L35 14l-7.5 7.3L29.3 32 20 27l-9.3 5 1.8-10.7L5 14l10.5-1.5z" fill="#fff"/></svg>',
+ '<svg viewBox="0 0 40 40"><path d="M20 4C14 13 9 19 9 25a11 11 0 0022 0c0-6-5-12-11-21z" fill="#fff"/></svg>',
+ '<svg viewBox="0 0 40 40"><rect x="18" y="2" width="4" height="9" rx="1.5" fill="#fff"/><path d="M8 11h24v12L20 37 8 23z" fill="#fff"/></svg>'
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const show = (el, on) => el.classList.toggle("hide", !on);
+const ls = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const menorah = (el, lit) => { el.innerHTML = Array.from({length:9},(_,i)=>`<div class="cd ${i===4?'mid lit':''} ${i!==4 && (i<4?i:i-1) < lit ? 'lit':''}"></div>`).join(''); };
+["m0","m2"].forEach(id => menorah($(id), 8));
+menorah($("m1"), 0);
+
+/* realtime link: public MQTT brokers over secure websockets, no accounts */
+const BROKERS = ["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
+const TOP = "chanukah-family-quiz-n84/";
+function connect(bi, timeout=7000){
+  return new Promise((res, rej) => {
+    if (!window.mqtt) return rej(new Error("nolib"));
+    const c = mqtt.connect(BROKERS[bi], {connectTimeout:timeout, reconnectPeriod:2000, clean:true, clientId:"q"+Math.random().toString(36).slice(2,12)});
+    const t = setTimeout(() => { c.end(true); rej(new Error("timeout")); }, timeout+500);
+    c.once("connect", () => { clearTimeout(t); res(c); });
+  });
+}
+async function connectAny(pref){
+  const order = pref != null ? [pref, 1-pref] : [0,1];
+  for (const bi of order) { try { return {c: await connect(bi), bi}; } catch(e) {} }
+  throw new Error("noconn");
+}
+
+// audio
+let actx=null;
+function beep(f,d=.15,t="sine"){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.15,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+
+/* ---------- routing ---------- */
+const P0 = {code:null, bi:null};
+function route(){
+  const m = /^#j(\d{4})(?:b([01]))?$/.exec(location.hash);
+  if (m) { P0.code = m[1]; P0.bi = m[2] != null ? +m[2] : null; openPlayer(m[1]); return true; }
+  return false;
+}
+$("goHost").onclick = () => startHost();
+$("goJoin").onclick = () => openPlayer("");
+if (!route()) show($("vLand"), true);
+
+/* ---------- HOST ---------- */
+let H = null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+async function startHost(){
+  show($("vLand"), false); show($("vHost"), true);
+  $("hNames").innerHTML = '<span class="mute" style="background:none;border:0">מתחברים…</span>';
+  let link; try { link = await connectAny(); } catch(e) { $("hCode").textContent = "----"; $("hNames").innerHTML = '<span class="err">אין חיבור לאינטרנט או ששרת המשחק לא זמין. רעננו את הדף ונסו שוב.</span>'; return; }
+  if (H && H.c) H.c.end(true);
+  const code = String(1000 + Math.floor(Math.random()*9000));
+  const order = QS.map((x,i)=> x.tf ? [0,1] : shuffle([0,1,2,3]));
+  H = {c:link.c, bi:link.bi, code, order, players:{}, scores:{}, last:{}, q:-1, state:"lobby", paused:false, seen:{}, answers:{}, timer:null, unsubA:null, deadline:0};
+  $("hCode").textContent = code;
+  const url = APP_URL + "#j" + code + "b" + link.bi;
+  $("qr").innerHTML = "";
+  if (window.QRCode) new QRCode($("qr"), {text:url, width:280, height:280, correctLevel:QRCode.CorrectLevel.M}); else show($("qr"), false);
+  $("hInfo").textContent = "קוד חדר " + code;
+  renderLobby();
+  const me = H;
+  H.c.subscribe(TOP + code + "/in", {qos:1});
+  H.c.on("message", (t, buf) => {
+    if (H !== me) return;
+    let m; try { m = JSON.parse(buf.toString()); } catch(e) { return; }
+    if (!m || typeof m.pid !== "string" || m.pid.length > 20) return;
+    if (m.t === "join" && typeof m.name === "string") {
+      const nm = m.name.slice(0,16).trim(); if (!nm) return;
+      const isNew = H.players[m.pid] !== nm; H.players[m.pid] = nm;
+      if (isNew) { renderLobby(); if (H.state === "question") updateAnswered(); pushGame(); }
+    } else if (m.t === "ans" && H.state === "question" && m.q === H.q && H.players[m.pid] && H.answers[m.pid] === undefined && [0,1,2,3].includes(m.c)) {
+      const now = Date.now(); if (now > H.deadline + 800) return;
+      H.answers[m.pid] = m.c; H.seen[m.pid] = now; updateAnswered();
+      const ids = Object.keys(H.players), qi = H.q;
+      if (ids.length && ids.every(id => H.answers[id] !== undefined)) setTimeout(() => { if (H.q===qi && H.state==="question") reveal(); }, 600);
+    }
+  });
+  pushGame();
+}
+function pushGame(){
+  const g = {state:H.state, q:H.q, order:H.order, scores:H.scores, last:H.last, dur:H.dur||0, at:Date.now(), names:H.players};
+  try { H.c.publish(TOP + H.code + "/g", JSON.stringify(g), {qos:1, retain:true}); } catch(e) {}
+}
+function renderLobby(){
+  const ids = Object.keys(H.players);
+  $("hCount").textContent = ids.length;
+  $("hNames").innerHTML = ids.length ? ids.map(id => `<span>${esc(H.players[id])}</span>`).join('') : '<span class="mute" style="background:none;border:0">מחכים לשחקנים…</span>';
+  $("bStart").disabled = !ids.length;
+}
+$("bStart").onclick = () => { beep(660); nextQ(); };
+$("bNext").onclick = () => advance();
+$("bPause").onclick = () => { H.paused = !H.paused; $("bPause").textContent = H.paused ? "המשך ▶" : "השהיה"; if(!H.paused && H.state!=="question") schedule(H.state==="reveal"?TREV:TBOARD); };
+document.addEventListener("keydown", e => { if (H && H.state!=="lobby" && H.state!=="end" && (e.key===" "||e.key==="Enter") && document.activeElement.tagName!=="INPUT") { e.preventDefault(); advance(); } });
+function schedule(sec){ clearTimeout(H.timer); if (!H.paused) H.timer = setTimeout(advance, sec*1000); }
+function advance(){
+  clearTimeout(H.timer);
+  if (H.state === "question") reveal();
+  else if (H.state === "reveal") board();
+  else if (H.state === "board") nextQ();
+}
+function views(v){ ["hLobby","hQ","hBoard"].forEach(id => show($(id), id===v)); show($("bPause"), v!=="hLobby"); show($("bNext"), v!=="hLobby"); }
+function nextQ(){
+  H.q++;
+  if (H.q >= QS.length) return finish();
+  const Q = QS[H.q]; H.dur = Q.tf ? TTF : TQ; H.state = "question"; H.answers = {}; H.seen = {}; H.start = Date.now(); H.deadline = H.start + H.dur*1000;
+  views("hQ"); $("hQ").classList.remove("reveal");
+  $("hInfo").textContent = `שאלה ${H.q+1} מתוך ${QS.length}`;
+  menorah($("m1"), Math.round((H.q+1)/QS.length*8));
+  $("hQText").innerHTML = `<div>${Q.tf?'<span class="tf-tag">נכון או לא נכון?</span>':''}${esc(Q.q)}</div>`;
+  $("hAns").innerHTML = H.order[H.q].map((ai,pos) => `<div class="ans a${pos}" data-ai="${ai}">${SH[pos]}<span>${esc(Q.a[ai])}</span><span class="cnt hide">0</span></div>`).join('');
+  updateAnswered(); pushGame();
+  tick();
+}
+function tick(){
+  if (H.state !== "question") return;
+  const left = Math.max(0, H.deadline - Date.now());
+  $("hTime").textContent = Math.ceil(left/1000);
+  $("hTimer").style.setProperty("--p", (left/(H.dur*1000)*100) + "%");
+  if (left <= 0) return reveal();
+  if (left < 5000 && Math.ceil(left/1000) !== H.lastBeep) { H.lastBeep = Math.ceil(left/1000); beep(880,.08); }
+  H.ticker = setTimeout(tick, 200);
+}
+function updateAnswered(){ $("hAnswered").textContent = `${Object.keys(H.answers).length} / ${Object.keys(H.players).length}`; }
+function reveal(){
+  if (H.state !== "question") return;
+  clearTimeout(H.ticker);
+  H.state = "reveal"; H.last = {};
+  const counts = [0,0,0,0];
+  for (const [pid, c] of Object.entries(H.answers)) {
+    counts[c] = (counts[c]||0) + 1;
+    let pts = 0;
+    if (c === 0) { const el = Math.min(1, Math.max(0, (H.seen[pid]-H.start)/(H.dur*1000))); pts = Math.round(1000 - 500*el); }
+    H.last[pid] = pts; H.scores[pid] = (H.scores[pid]||0) + pts;
+  }
+  $("hQ").classList.add("reveal");
+  document.querySelectorAll("#hAns .ans").forEach(el => { const ai = +el.dataset.ai; el.classList.add(ai===0?"yes":"no"); const c = el.querySelector(".cnt"); c.textContent = counts[ai]||0; show(c, true); });
+  $("hTime").textContent = "✓"; beep(523,.12); setTimeout(()=>beep(784,.25),130);
+  pushGame(); schedule(TREV);
+}
+function ranked(){ return Object.keys(H.players).map(id => ({id, n:H.players[id], s:H.scores[id]||0, p:H.last[id]||0})).sort((a,b)=>b.s-a.s); }
+function board(){
+  H.state = "board"; views("hBoard"); show($("hPodium"), false); show($("bAgain"), false);
+  $("hBoardTitle").textContent = H.q+1 >= QS.length ? "וזה היה הסיבוב האחרון…" : "טבלת המובילים";
+  $("hRows").innerHTML = ranked().slice(0,6).map((r,i) => `<div class="row"><span class="r">${i+1}</span><span>${esc(r.n)}</span>${r.p?`<span class="plus">+${r.p}</span>`:''}<span class="s">${r.s}</span></div>`).join('');
+  pushGame(); schedule(TBOARD);
+}
+function finish(){
+  clearTimeout(H.timer); H.state = "end"; views("hBoard"); show($("bPause"), false); show($("bNext"), false);
+  menorah($("m1"), 8);
+  const r = ranked();
+  $("hBoardTitle").textContent = "חג שמח! והמנצחים הם…";
+  const pod = [r[1], r[0], r[2]].map((x,i) => x ? `<div class="pod"><div class="nm">${esc(x.n)}</div><div class="blk" style="height:${[18,26,12][i]}vh">${[2,1,3][i]}</div><div class="mute">${x.s} נק׳</div></div>` : '').join('');
+  $("hPodium").innerHTML = pod; show($("hPodium"), true);
+  $("hRows").innerHTML = r.slice(3).map((x,i) => `<div class="row"><span class="r">${i+4}</span><span>${esc(x.n)}</span><span class="s">${x.s}</span></div>`).join('');
+  show($("bAgain"), true);
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3,"triangle"),i*180));
+  pushGame();
+}
+$("bAgain").onclick = () => { $("hNames").innerHTML=""; views("hLobby"); show($("bPause"),false); show($("bNext"),false); startHost(); };
+
+/* ---------- PLAYER ---------- */
+let P = null;
+function openPlayer(code){
+  show($("vLand"), false); show($("vPlay"), true);
+  $("iCode").value = code; $("iName").value = ls.get("quizName") || "";
+  (code ? $("iName") : $("iCode")).focus();
+}
+$("bJoin").onclick = joinGame;
+$("iName").addEventListener("keydown", e => { if (e.key === "Enter") joinGame(); });
+function perr(t){ $("pErr").textContent = t; show($("pErr"), !!t); }
+function waitState(c, code, ms){
+  return new Promise(res => {
+    const t = setTimeout(() => { c.removeListener("message", f); res(null); }, ms);
+    const f = (topic, buf) => { if (topic !== TOP + code + "/g") return; try { const g = JSON.parse(buf.toString()); clearTimeout(t); c.removeListener("message", f); res(g); } catch(e) {} };
+    c.on("message", f); c.subscribe(TOP + code + "/g", {qos:1});
+  });
+}
+async function joinGame(){
+  const code = $("iCode").value.trim(), name = $("iName").value.trim().slice(0,16);
+  if (!/^\d{4}$/.test(code)) return perr("קוד החדר הוא 4 ספרות שמופיעות בטלוויזיה");
+  if (!name) return perr("מה השם שלך?");
+  perr(""); $("bJoin").disabled = true; $("bJoin").textContent = "מתחברים…";
+  const fail = t => { $("bJoin").disabled = false; $("bJoin").textContent = "כניסה"; perr(t); };
+  const pref = (P0.code === code && P0.bi != null) ? P0.bi : null;
+  const order = pref != null ? [pref, 1-pref] : [0,1];
+  let c = null, g = null, any = false;
+  for (const bi of order) {
+    try { c = await connect(bi); any = true; } catch(e) { continue; }
+    g = await waitState(c, code, 5000);
+    if (g) break;
+    c.end(true); c = null;
+  }
+  if (!any) return fail("אין חיבור לאינטרנט או ששרת המשחק לא זמין. נסו שוב.");
+  if (!g) return fail("לא מצאנו חדר עם הקוד הזה. בדקו את הקוד בטלוויזיה.");
+  let pid = ls.get("quizPid_"+code);
+  if (!pid) { pid = "p" + Math.random().toString(36).slice(2,10); ls.set("quizPid_"+code, pid); }
+  ls.set("quizName", name);
+  P = {c, code, pid, name, answered:{}, g};
+  const sendJoin = () => { try { c.publish(TOP + code + "/in", JSON.stringify({t:"join", pid, name}), {qos:1}); } catch(e) {} };
+  sendJoin();
+  P.joinTimer = setInterval(() => { if (!(P.g && P.g.names && P.g.names[pid] === name)) sendJoin(); }, 3000);
+  c.on("connect", sendJoin);
+  c.on("message", (topic, buf) => { if (topic !== TOP + code + "/g") return; try { P.g = JSON.parse(buf.toString()); renderPlayer(); } catch(e) {} });
+  show($("pJoin"), false); show($("pMain"), true); $("pName").textContent = name;
+  renderPlayer();
+}
+function renderPlayer(){
+  const g = P.g, B = $("pBody"), my = (g.scores||{})[P.pid] || 0;
+  $("pScore").textContent = my + " נק׳";
+  const rank = () => { const arr = Object.keys(g.names||{}).map(id => (g.scores||{})[id]||0).sort((a,b)=>b-a); return arr.indexOf(my)+1; };
+  if (g.state === "lobby") { B.innerHTML = `<div class="menorah" id="pm"></div><p class="big disp">את/ה בפנים!</p><p class="mute">מסתכלים על הטלוויזיה. המשחק יתחיל בקרוב.</p>`; menorah($("pm"), 8); return; }
+  if (g.state === "question") {
+    const Q = QS[g.q]; if (!Q) return;
+    if (P.answered[g.q] !== undefined) { B.innerHTML = `<p class="big disp">התשובה נקלטה</p><p class="mute">מחכים לשאר המשתתפים…</p>`; return; }
+    if (P.rq === g.q && B.querySelector(".pbtns")) return;
+    P.rq = g.q;
+    B.style.alignItems = "stretch";
+    B.innerHTML = `<p class="mute" style="margin:0">שאלה ${g.q+1} מתוך ${QS.length}</p><p style="margin:0;font-weight:700;font-size:18px">${esc(Q.q)}</p><div class="pbtns">${g.order[g.q].map((ai,pos)=>`<button class="a${pos}" data-ai="${ai}">${SH[pos]}<span>${esc(Q.a[ai])}</span></button>`).join('')}</div>`;
+    B.querySelectorAll(".pbtns button").forEach(b => b.onclick = () => answer(g.q, +b.dataset.ai));
+    return;
+  }
+  B.style.alignItems = "";
+  P.rq = -1;
+  if (g.state === "reveal" || g.state === "board") {
+    const a = P.answered[g.q], pts = (g.last||{})[P.pid] || 0, ok = a === 0;
+    const Q = QS[g.q];
+    B.innerHTML = a === undefined
+      ? `<div class="res bad">–</div><p class="big disp">לא הספקת לענות</p><p class="mute">התשובה הנכונה: ${esc(Q.a[0])}</p>`
+      : `<div class="res ${ok?'ok':'bad'}">${ok?'✓':'✗'}</div><p class="big disp">${ok?'נכון! +'+pts:'לא הפעם'}</p>${ok?'':`<p class="mute">התשובה הנכונה: ${esc(Q.a[0])}</p>`}`;
+    B.innerHTML += `<p>מקום ${rank()} בטבלה</p>`;
+    return;
+  }
+  if (g.state === "end") { const r = rank(); B.innerHTML = `<div class="menorah" id="pm"></div><p class="big disp">${r===1?'ניצחת!':'סיימת במקום '+r}</p><p>${my} נקודות. חג חנוכה שמח!</p>`; menorah($("pm"), 8); }
+}
+async function answer(q, ai){
+  if (P.answered[q] !== undefined) return;
+  P.answered[q] = ai; renderPlayer();
+  try { navigator.vibrate && navigator.vibrate(40); } catch(e){}
+  try { P.c.publish(TOP + P.code + "/in", JSON.stringify({t:"ans", pid:P.pid, q, c:ai}), {qos:1}); }
+  catch(e) { delete P.answered[q]; P.rq = -1; renderPlayer(); }
+}
+addEventListener("hashchange", () => { if (!P && !H) route(); });
+}
+</script>
+</body>
+</html>
